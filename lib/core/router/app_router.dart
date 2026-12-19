@@ -1,18 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/auth/screens/forgot_password_screen.dart';
+import '../../features/auth/screens/login_screen.dart';
+import '../../features/auth/screens/onboarding_screen.dart';
+import '../../features/auth/screens/signup_screen.dart';
+import '../../features/auth/screens/splash_screen.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/splash',
   routes: [
     // 1–5: Авторизация
-    GoRoute(path: '/splash', builder: (_, __) => const _StubScreen('1. Splash Screen', nextRoute: '/onboarding')),
-    GoRoute(path: '/onboarding', builder: (_, __) => const _StubScreen('2. Onboarding', nextRoute: '/login')),
-    GoRoute(path: '/login', builder: (_, __) => const _StubScreen('3. Login', nextRoute: '/home')),
-    GoRoute(path: '/signup', builder: (_, __) => const _StubScreen('4. Sign Up', nextRoute: '/home')),
-    GoRoute(path: '/forgot-password', builder: (_, state) => _StubScreen('5. Reset Password (${state.extra ?? ""})')),
+    GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+    GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
+    GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+    GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
+    GoRoute(
+      path: '/forgot-password',
+      builder: (_, state) => ForgotPasswordScreen(initialEmail: state.extra as String?),
+    ),
 
     // 6–8: Питомцы
-    GoRoute(path: '/home', builder: (_, __) => const _StubScreen('6. Dashboard', nextRoute: '/pet/1')),
+    GoRoute(path: '/home', builder: (_, _) => const _StubScreen('6. Dashboard', nextRoute: '/pet/1')),
     GoRoute(
       path: '/pet/:petId',
       builder: (_, state) => _StubScreen('7. Профиль питомца #${state.pathParameters['petId']}', nextRoute: '/pet/${state.pathParameters['petId']}/medcard'),
@@ -20,7 +28,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/pet-form', builder: (_, state) => _StubScreen('8. Добавить/изменить питомца (${state.extra ?? "новый"})')),
 
     // 9–10: Напоминания
-    GoRoute(path: '/reminders', builder: (_, __) => const _StubScreen('9. Календарь напоминаний', nextRoute: '/reminders/add')),
+    GoRoute(path: '/reminders', builder: (_, _) => const _StubScreen('9. Календарь напоминаний', nextRoute: '/reminders/add')),
     GoRoute(path: '/reminders/add', builder: (_, state) => _StubScreen('10. Новое напоминание (petId: ${state.extra})')),
 
     // 11–13: Здоровье и аналитика
@@ -29,12 +37,12 @@ final appRouter = GoRouter(
     GoRoute(path: '/pet/:petId/analytics', builder: (_, state) => _StubScreen('13. График веса #${state.pathParameters['petId']}')),
 
     // 14–15: Справочник
-    GoRoute(path: '/articles', builder: (_, __) => const _StubScreen('14. Справочник статей', nextRoute: '/articles/1')),
+    GoRoute(path: '/articles', builder: (_, _) => const _StubScreen('14. Справочник статей', nextRoute: '/articles/1')),
     GoRoute(path: '/articles/:articleId', builder: (_, state) => _StubScreen('15. Статья #${state.pathParameters['articleId']}')),
 
     // 16–17: Личный кабинет и настройки
-    GoRoute(path: '/profile', builder: (_, __) => const _StubScreen('16. Личный кабинет', nextRoute: '/settings')),
-    GoRoute(path: '/settings', builder: (_, __) => const _StubScreen('17. Настройки')),
+    GoRoute(path: '/profile', builder: (_, _) => const _StubScreen('16. Личный кабинет', nextRoute: '/settings')),
+    GoRoute(path: '/settings', builder: (_, _) => const _StubScreen('17. Настройки')),
   ],
 );
 
