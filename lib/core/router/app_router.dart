@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/articles/screens/article_detail_screen.dart';
+import '../../features/articles/screens/articles_screen.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
@@ -14,10 +15,9 @@ import '../../features/pets/screens/pet_form_screen.dart';
 import '../../features/pets/screens/pet_profile_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/profile/screens/settings_screen.dart';
+import '../../features/reminders/models/reminder.dart';
 import '../../features/reminders/screens/add_reminder_screen.dart';
 import '../../features/reminders/screens/reminders_screen.dart';
-import '../../features/reminders/models/reminder.dart';
-import '../widgets/main_nav_bar.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/splash',
@@ -43,7 +43,7 @@ final appRouter = GoRouter(
       builder: (_, state) => PetFormScreen(pet: state.extra as Pet?),
     ),
 
-// 9–10: Напоминания
+    // 9–10: Напоминания
     GoRoute(path: '/reminders', builder: (_, _) => const RemindersScreen()),
     GoRoute(
       path: '/reminders/add',
@@ -56,7 +56,7 @@ final appRouter = GoRouter(
       },
     ),
 
-// 11–13: Здоровье и аналитика
+    // 11–13: Здоровье и аналитика
     GoRoute(
       path: '/pet/:petId/medcard',
       builder: (_, state) => MedCardScreen(petId: state.pathParameters['petId']!),
@@ -71,34 +71,14 @@ final appRouter = GoRouter(
     ),
 
     // 14–15: Справочник
-    GoRoute(path: '/articles', builder: (_, _) => const _StubScreen('14. Справочник статей', navIndex: 2, nextRoute: '/articles/1')),
-    GoRoute(path: '/articles/:articleId', builder: (_, state) => _StubScreen('15. Статья #${state.pathParameters['articleId']}')),
+    GoRoute(path: '/articles', builder: (_, _) => const ArticlesScreen()),
+    GoRoute(
+      path: '/articles/:articleId',
+      builder: (_, state) => ArticleDetailScreen(articleId: state.pathParameters['articleId']!),
+    ),
 
     // 16–17: Личный кабинет и настройки
     GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
     GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
   ],
 );
-
-class _StubScreen extends StatelessWidget {
-  final String title;
-  final String? nextRoute;
-  final int? navIndex;
-  const _StubScreen(this.title, {this.nextRoute, this.navIndex});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: nextRoute == null
-            ? Text(title)
-            : FilledButton(
-                onPressed: () => context.push(nextRoute!),
-                child: Text('Перейти к $nextRoute'),
-              ),
-      ),
-      bottomNavigationBar: navIndex != null ? MainNavBar(currentIndex: navIndex!) : null,
-    );
-  }
-}
