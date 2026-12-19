@@ -11,6 +11,8 @@ import '../../features/pets/screens/pet_form_screen.dart';
 import '../../features/pets/screens/pet_profile_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/profile/screens/settings_screen.dart';
+import '../../features/reminders/screens/add_reminder_screen.dart';
+import '../../features/reminders/screens/reminders_screen.dart';
 import '../widgets/main_nav_bar.dart';
 
 final appRouter = GoRouter(
@@ -37,9 +39,12 @@ final appRouter = GoRouter(
       builder: (_, state) => PetFormScreen(pet: state.extra as Pet?),
     ),
 
-    // 9–10: Напоминания
-    GoRoute(path: '/reminders', builder: (_, _) => const _StubScreen('9. Календарь напоминаний', navIndex: 1, nextRoute: '/reminders/add')),
-    GoRoute(path: '/reminders/add', builder: (_, state) => _StubScreen('10. Новое напоминание (petId: ${state.extra})')),
+// 9–10: Напоминания
+    GoRoute(path: '/reminders', builder: (_, _) => const RemindersScreen()),
+    GoRoute(
+      path: '/reminders/add',
+      builder: (_, state) => AddReminderScreen(initialPetId: state.extra as String?),
+    ),
 
     // 11–13: Здоровье и аналитика
     GoRoute(path: '/pet/:petId/medcard', builder: (_, state) => _StubScreen('11. Медкарта #${state.pathParameters['petId']}')),
