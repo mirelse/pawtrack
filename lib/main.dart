@@ -6,6 +6,7 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/providers/auth_provider.dart';
 import 'features/pets/providers/pet_provider.dart';
 import 'features/reminders/providers/reminder_provider.dart';
+import 'features/health/providers/health_provider.dart';
 
 void main() {
   runApp(const PawTrackApp());
@@ -21,6 +22,7 @@ class PawTrackApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthProvider()..init()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()..init()),
         ChangeNotifierProvider(create: (_) => ReminderProvider()),
+        ChangeNotifierProvider(create: (_) => HealthProvider()),
         ChangeNotifierProvider(create: (_) => PetProvider()),
       ],
       child: Consumer<ThemeProvider>(

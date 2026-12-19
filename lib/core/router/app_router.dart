@@ -5,6 +5,9 @@ import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
 import '../../features/auth/screens/signup_screen.dart';
 import '../../features/auth/screens/splash_screen.dart';
+import '../../features/health/screens/add_medrecord_screen.dart';
+import '../../features/health/screens/analytics_screen.dart';
+import '../../features/health/screens/medcard_screen.dart';
 import '../../features/pets/models/pet.dart';
 import '../../features/pets/screens/dashboard_screen.dart';
 import '../../features/pets/screens/pet_form_screen.dart';
@@ -53,10 +56,19 @@ final appRouter = GoRouter(
       },
     ),
 
-    // 11–13: Здоровье и аналитика
-    GoRoute(path: '/pet/:petId/medcard', builder: (_, state) => _StubScreen('11. Медкарта #${state.pathParameters['petId']}')),
-    GoRoute(path: '/pet/:petId/medcard/add', builder: (_, state) => _StubScreen('12. Новая медзапись #${state.pathParameters['petId']}')),
-    GoRoute(path: '/pet/:petId/analytics', builder: (_, state) => _StubScreen('13. График веса #${state.pathParameters['petId']}')),
+// 11–13: Здоровье и аналитика
+    GoRoute(
+      path: '/pet/:petId/medcard',
+      builder: (_, state) => MedCardScreen(petId: state.pathParameters['petId']!),
+    ),
+    GoRoute(
+      path: '/pet/:petId/medcard/add',
+      builder: (_, state) => AddMedRecordScreen(petId: state.pathParameters['petId']!),
+    ),
+    GoRoute(
+      path: '/pet/:petId/analytics',
+      builder: (_, state) => AnalyticsScreen(petId: state.pathParameters['petId']!),
+    ),
 
     // 14–15: Справочник
     GoRoute(path: '/articles', builder: (_, _) => const _StubScreen('14. Справочник статей', navIndex: 2, nextRoute: '/articles/1')),
