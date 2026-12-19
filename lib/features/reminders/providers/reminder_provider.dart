@@ -1,8 +1,12 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/reminder.dart';
 
 class ReminderProvider extends ChangeNotifier {
-  final List<Reminder> _reminders = [
+  static const _storageKey = 'pawtrack_reminders';
+
+  List<Reminder> _reminders = [
     Reminder(
       id: 'r1',
       petId: '1',
@@ -28,9 +32,26 @@ class ReminderProvider extends ChangeNotifier {
 
   List<Reminder> get reminders => List.unmodifiable(_reminders);
 
+  Future<void> init() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_storageKey);
+    if (raw != null) {
+      final list = jsonDecode(raw) as List<dynamic>;
+      _reminders = list.map((e) => Reminder.fromJson(e as Map<String, dynamic>)).toList();
+      notifyListeners();
+    }
+  }
+
+  Future<void> _save() async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded = jsonEncode(_reminders.map((r) => r.toJson()).toList());
+    await prefs.setString(_storageKey, encoded);
+  }
+
   void addReminder(Reminder reminder) {
     _reminders.insert(0, reminder);
     notifyListeners();
+    _save();
   }
 
   void updateReminder(Reminder updated) {
@@ -38,6 +59,7 @@ class ReminderProvider extends ChangeNotifier {
     if (index != -1) {
       _reminders[index] = updated;
       notifyListeners();
+      _save();
     }
   }
 
@@ -46,11 +68,13 @@ class ReminderProvider extends ChangeNotifier {
     if (index != -1) {
       _reminders[index] = _reminders[index].copyWith(isDone: !_reminders[index].isDone);
       notifyListeners();
+      _save();
     }
   }
 
   void deleteReminder(String id) {
     _reminders.removeWhere((r) => r.id == id);
     notifyListeners();
+    _save();
   }
 }

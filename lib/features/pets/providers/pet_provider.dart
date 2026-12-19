@@ -1,8 +1,12 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/pet.dart';
 
 class PetProvider extends ChangeNotifier {
-  final List<Pet> _pets = [
+  static const _storageKey = 'pawtrack_pets';
+
+  List<Pet> _pets = [
     const Pet(
       id: '1',
       name: 'Барсик',
@@ -25,6 +29,22 @@ class PetProvider extends ChangeNotifier {
 
   List<Pet> get pets => List.unmodifiable(_pets);
 
+  Future<void> init() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_storageKey);
+    if (raw != null) {
+      final list = jsonDecode(raw) as List<dynamic>;
+      _pets = list.map((e) => Pet.fromJson(e as Map<String, dynamic>)).toList();
+      notifyListeners();
+    }
+  }
+
+  Future<void> _save() async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded = jsonEncode(_pets.map((p) => p.toJson()).toList());
+    await prefs.setString(_storageKey, encoded);
+  }
+
   Pet? getById(String id) {
     for (final pet in _pets) {
       if (pet.id == id) return pet;
@@ -35,6 +55,7 @@ class PetProvider extends ChangeNotifier {
   void addPet(Pet pet) {
     _pets.add(pet);
     notifyListeners();
+    _save();
   }
 
   void updatePet(Pet updated) {
@@ -42,11 +63,13 @@ class PetProvider extends ChangeNotifier {
     if (index != -1) {
       _pets[index] = updated;
       notifyListeners();
+      _save();
     }
   }
 
   void deletePet(String id) {
     _pets.removeWhere((p) => p.id == id);
     notifyListeners();
+    _save();
   }
 }

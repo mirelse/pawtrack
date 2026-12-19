@@ -24,6 +24,8 @@ class PawTrackApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ReminderProvider()),
         ChangeNotifierProvider(create: (_) => HealthProvider()),
         ChangeNotifierProvider(create: (_) => PetProvider()),
+        ChangeNotifierProvider(create: (_) => PetProvider()..init()),
+        ChangeNotifierProvider(create: (_) => ReminderProvider()..init()),
       ],
       child: Consumer<ThemeProvider>(
         builder: (_, themeProvider, _) => MaterialApp.router(
