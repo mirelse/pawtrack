@@ -5,6 +5,13 @@ import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
 import '../../features/auth/screens/signup_screen.dart';
 import '../../features/auth/screens/splash_screen.dart';
+import '../../features/pets/models/pet.dart';
+import '../../features/pets/screens/dashboard_screen.dart';
+import '../../features/pets/screens/pet_form_screen.dart';
+import '../../features/pets/screens/pet_profile_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
+import '../../features/profile/screens/settings_screen.dart';
+import '../widgets/main_nav_bar.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/splash',
@@ -20,15 +27,18 @@ final appRouter = GoRouter(
     ),
 
     // 6–8: Питомцы
-    GoRoute(path: '/home', builder: (_, _) => const _StubScreen('6. Dashboard', nextRoute: '/pet/1')),
+    GoRoute(path: '/home', builder: (_, _) => const DashboardScreen()),
     GoRoute(
       path: '/pet/:petId',
-      builder: (_, state) => _StubScreen('7. Профиль питомца #${state.pathParameters['petId']}', nextRoute: '/pet/${state.pathParameters['petId']}/medcard'),
+      builder: (_, state) => PetProfileScreen(petId: state.pathParameters['petId']!),
     ),
-    GoRoute(path: '/pet-form', builder: (_, state) => _StubScreen('8. Добавить/изменить питомца (${state.extra ?? "новый"})')),
+    GoRoute(
+      path: '/pet-form',
+      builder: (_, state) => PetFormScreen(pet: state.extra as Pet?),
+    ),
 
     // 9–10: Напоминания
-    GoRoute(path: '/reminders', builder: (_, _) => const _StubScreen('9. Календарь напоминаний', nextRoute: '/reminders/add')),
+    GoRoute(path: '/reminders', builder: (_, _) => const _StubScreen('9. Календарь напоминаний', navIndex: 1, nextRoute: '/reminders/add')),
     GoRoute(path: '/reminders/add', builder: (_, state) => _StubScreen('10. Новое напоминание (petId: ${state.extra})')),
 
     // 11–13: Здоровье и аналитика
@@ -37,19 +47,20 @@ final appRouter = GoRouter(
     GoRoute(path: '/pet/:petId/analytics', builder: (_, state) => _StubScreen('13. График веса #${state.pathParameters['petId']}')),
 
     // 14–15: Справочник
-    GoRoute(path: '/articles', builder: (_, _) => const _StubScreen('14. Справочник статей', nextRoute: '/articles/1')),
+    GoRoute(path: '/articles', builder: (_, _) => const _StubScreen('14. Справочник статей', navIndex: 2, nextRoute: '/articles/1')),
     GoRoute(path: '/articles/:articleId', builder: (_, state) => _StubScreen('15. Статья #${state.pathParameters['articleId']}')),
 
     // 16–17: Личный кабинет и настройки
-    GoRoute(path: '/profile', builder: (_, _) => const _StubScreen('16. Личный кабинет', nextRoute: '/settings')),
-    GoRoute(path: '/settings', builder: (_, _) => const _StubScreen('17. Настройки')),
+    GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+    GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
   ],
 );
 
 class _StubScreen extends StatelessWidget {
   final String title;
   final String? nextRoute;
-  const _StubScreen(this.title, {this.nextRoute});
+  final int? navIndex;
+  const _StubScreen(this.title, {this.nextRoute, this.navIndex});
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +74,7 @@ class _StubScreen extends StatelessWidget {
                 child: Text('Перейти к $nextRoute'),
               ),
       ),
+      bottomNavigationBar: navIndex != null ? MainNavBar(currentIndex: navIndex!) : null,
     );
   }
 }
