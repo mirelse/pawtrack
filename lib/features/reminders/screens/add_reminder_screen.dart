@@ -8,7 +8,8 @@ import '../providers/reminder_provider.dart';
 
 class AddReminderScreen extends StatefulWidget {
   final String? initialPetId;
-  const AddReminderScreen({super.key, this.initialPetId});
+  final Reminder? reminder;
+  const AddReminderScreen({super.key, this.initialPetId, this.reminder});
 
   @override
   State<AddReminderScreen> createState() => _AddReminderScreenState();
@@ -16,19 +17,25 @@ class AddReminderScreen extends StatefulWidget {
 
 class _AddReminderScreenState extends State<AddReminderScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _titleCtrl = TextEditingController();
+  late final TextEditingController _titleCtrl;
   String? _selectedPetId;
-  String _category = 'Кормление';
-  DateTime _date = DateTime.now();
-  TimeOfDay _time = TimeOfDay.now();
+  late String _category;
+  late DateTime _date;
+  late TimeOfDay _time;
 
   final _categories = const ['Кормление', 'Прогулка', 'Лекарства', 'Ветеринар'];
 
   @override
   void initState() {
     super.initState();
+    final r = widget.reminder;
     final pets = context.read<PetProvider>().pets;
-    _selectedPetId = widget.initialPetId ?? (pets.isNotEmpty ? pets.first.id : null);
+
+    _titleCtrl = TextEditingController(text: r?.title ?? '');
+    _selectedPetId = r?.petId ?? widget.initialPetId ?? (pets.isNotEmpty ? pets.first.id : null);
+    _category = r?.category ?? 'Кормление';
+    _date = r?.dateTime ?? DateTime.now();
+    _time = r != null ? TimeOfDay.fromDateTime(r.dateTime) : TimeOfDay.now();
   }
 
   @override
@@ -41,7 +48,7 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _date,
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
+      firstDate: DateTime.now().subtract(const Duration(days: 365)),
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
     if (picked != null) setState(() => _date = picked);
@@ -56,35 +63,54 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
     if (!_formKey.currentState!.validate() || _selectedPetId == null) return;
 
     final scheduledAt = DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
-    context.read<ReminderProvider>().addReminder(
-          Reminder(
-            id: DateTime.now().millisecondsSinceEpoch.toString(),
-            petId: _selectedPetId!,
-            title: _titleCtrl.text.trim(),
-            category: _category,
-            dateTime: scheduledAt,
-          ),
-        );
+    final provider = context.read<ReminderProvider>();
 
-    final pushOn = context.read<ThemeProvider>().pushEnabled;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          pushOn
-              ? 'Напоминание создано — Push придёт в ${_time.format(context)}'
-              : 'Напоминание создано (Push-уведомления отключены в настройках)',
+    if (widget.reminder == null) {
+      provider.addReminder(
+        Reminder(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          petId: _selectedPetId!,
+          title: _titleCtrl.text.trim(),
+          category: _category,
+          dateTime: scheduledAt,
         ),
-      ),
-    );
+      );
+      final pushOn = context.read<ThemeProvider>().pushEnabled;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            pushOn
+                ? 'Напоминание создано — Push придёт в ${_time.format(context)}'
+                : 'Напоминание создано (Push-уведомления отключены в настройках)',
+          ),
+        ),
+      );
+    } else {
+      provider.updateReminder(
+        Reminder(
+          id: widget.reminder!.id,
+          petId: _selectedPetId!,
+          title: _titleCtrl.text.trim(),
+          category: _category,
+          dateTime: scheduledAt,
+          isDone: widget.reminder!.isDone,
+        ),
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Напоминание обновлено')),
+      );
+    }
+
     context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final pets = context.watch<PetProvider>().pets;
+    final isEdit = widget.reminder != null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Новое напоминание')),
+      appBar: AppBar(title: Text(isEdit ? 'Редактировать задачу' : 'Новое напоминание')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -138,7 +164,7 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: _save,
-                child: const Text('Сохранить напоминание'),
+                child: Text(isEdit ? 'Сохранить изменения' : 'Сохранить напоминание'),
               ),
             ],
           ),

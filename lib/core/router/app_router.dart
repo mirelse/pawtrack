@@ -13,6 +13,7 @@ import '../../features/profile/screens/profile_screen.dart';
 import '../../features/profile/screens/settings_screen.dart';
 import '../../features/reminders/screens/add_reminder_screen.dart';
 import '../../features/reminders/screens/reminders_screen.dart';
+import '../../features/reminders/models/reminder.dart';
 import '../widgets/main_nav_bar.dart';
 
 final appRouter = GoRouter(
@@ -43,7 +44,13 @@ final appRouter = GoRouter(
     GoRoute(path: '/reminders', builder: (_, _) => const RemindersScreen()),
     GoRoute(
       path: '/reminders/add',
-      builder: (_, state) => AddReminderScreen(initialPetId: state.extra as String?),
+      builder: (_, state) {
+        final extra = state.extra;
+        return AddReminderScreen(
+          initialPetId: extra is String ? extra : null,
+          reminder: extra is Reminder ? extra : null,
+        );
+      },
     ),
 
     // 11–13: Здоровье и аналитика

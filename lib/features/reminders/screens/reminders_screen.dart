@@ -13,17 +13,7 @@ class RemindersScreen extends StatefulWidget {
 }
 
 class _RemindersScreenState extends State<RemindersScreen> {
-  String? _selectedPetId; // null = все питомцы
-
-  IconData _iconForCategory(String category) {
-    return switch (category) {
-      'Кормление' => Icons.restaurant_outlined,
-      'Прогулка' => Icons.directions_walk,
-      'Лекарства' => Icons.medication_outlined,
-      'Ветеринар' => Icons.local_hospital_outlined,
-      _ => Icons.notifications_outlined,
-    };
-  }
+  String? _selectedPetId;
 
   String _formatDateTime(DateTime dt) {
     final d = dt.day.toString().padLeft(2, '0');
@@ -45,7 +35,6 @@ class _RemindersScreenState extends State<RemindersScreen> {
       appBar: AppBar(title: const Text('Напоминания')),
       body: Column(
         children: [
-          // Фильтр по питомцам
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -79,10 +68,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       final r = reminders[index];
                       final petName = context.read<PetProvider>().getById(r.petId)?.name ?? 'Питомец';
                       return Card(
-                        child: CheckboxListTile(
-                          value: r.isDone,
-                          onChanged: (_) => reminderProvider.toggleDone(r.id),
-                          secondary: Icon(_iconForCategory(r.category)),
+                        child: ListTile(
+                          leading: Checkbox(
+                            value: r.isDone,
+                            onChanged: (_) => reminderProvider.toggleDone(r.id),
+                          ),
                           title: Text(
                             r.title,
                             style: TextStyle(
@@ -91,6 +81,26 @@ class _RemindersScreenState extends State<RemindersScreen> {
                             ),
                           ),
                           subtitle: Text('$petName • ${r.category} • ${_formatDateTime(r.dateTime)}'),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.edit_outlined),
+                                tooltip: 'Редактировать',
+                                onPressed: () => context.push('/reminders/add', extra: r),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.delete_outline),
+                                tooltip: 'Удалить',
+                                onPressed: () {
+                                  reminderProvider.deleteReminder(r.id);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Напоминание удалено')),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                       );
                     },
