@@ -8,20 +8,43 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   bool _initialized = false;
 
-  Future<void> init() async {
-    if (kIsWeb || _initialized) return;
+Future<void> init() async {
+  // На Web локальные уведомления через этот плагин не инициализируем
+  if (_initialized || kIsWeb) return;
 
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const iosSettings = DarwinInitializationSettings();
-    const settings = InitializationSettings(android: androidSettings, iOS: iosSettings);
+  const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    await _plugin.initialize(settings: settings);
-    await _plugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-        ?.requestNotificationsPermission();
+  const darwinSettings = DarwinInitializationSettings(
+    requestAlertPermission: true,
+    requestBadgePermission: true,
+    requestSoundPermission: true,
+  );
 
+  const linuxSettings = LinuxInitializationSettings(
+    defaultActionName: 'Открыть PawTrack',
+  );
+
+  const windowsSettings = WindowsInitializationSettings(
+    appName: 'PawTrack',
+    appUserModelId: 'com.mirelse.pawtrack',
+    guid: 'd49b0314-ee7a-4626-bf79-97cdb8a991bb',
+  );
+
+  const initSettings = InitializationSettings(
+    android: androidSettings,
+    iOS: darwinSettings,
+    macOS: darwinSettings,
+    linux: linuxSettings,
+    windows: windowsSettings,
+  );
+
+try {
+    await _plugin.initialize(settings: initSettings);
     _initialized = true;
+  } catch (e) {
+    debugPrint('Ошибка инициализации уведомлений: $e');
   }
+}
 
   Future<void> showNotification({
     required int id,
