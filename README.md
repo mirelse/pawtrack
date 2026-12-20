@@ -1,17 +1,28 @@
-# pawtrack
+# PawTrack
 
-A new Flutter project.
+Мобильное приложение на **Flutter** для учёта ухода, здоровья и напоминаний о питомцах. Разработано в рамках учебной дисциплины «Разработка мобильных приложений».
 
-## Getting Started
+## Возможности и экраны (17 экранов)
 
-This project is a starting point for a Flutter application.
+* **Авторизация и онбординг (1–5):** Splash-экран, онбординг, вход, регистрация с валидацией, восстановление пароля.
+* **Питомцы (6–8):** главный экран со списком питомцев, детальный профиль питомца, форма добавления и редактирования.
+* **Напоминания (9–10):** список задач по категориям (кормление, прогулка, лекарства, ветеринар) с отметкой выполнения, создание, редактирование и удаление.
+* **Здоровье и аналитика (11–13):** медицинская карта питомца, добавление медзаписей, график динамики веса на базе `fl_chart`.
+* **Справочник (14–15):** каталог статей по уходу с поиском и фильтрацией по категориям, экран чтения статьи.
+* **Личный кабинет и настройки (16–17):** профиль пользователя, переключение светлой/тёмной темы (Material 3), управление Push-уведомлениями и тестовый триггер.
 
-A few resources to get you started if this is your first Flutter project:
+## Стек технологий
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+* **Flutter / Dart** (Material 3)
+* **Provider** — управление состоянием
+* **go_router** — декларативная навигация и передача данных между экранами
+* **shared_preferences** — локальное хранение сессии, настроек, питомцев и задач (JSON)
+* **fl_chart** — визуализация динамики веса
+* **flutter_local_notifications** — локальные Push-уведомления
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Запуск проекта
+
+1. Клонировать репозиторий и перейти в папку проекта:
+   ```bash
+   git clone [https://github.com/mirelse/pawtrack.git](https://github.com/mirelse/pawtrack.git)
+   cd pawtrack
