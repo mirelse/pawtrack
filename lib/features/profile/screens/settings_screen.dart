@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/theme_provider.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../../core/services/notification_service.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -32,6 +33,30 @@ class SettingsScreen extends StatelessWidget {
                   subtitle: const Text('Напоминания о кормлении и прививках'),
                   value: theme.pushEnabled,
                   onChanged: theme.togglePush,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.send_outlined),
+                  title: const Text('Проверить Push-уведомление'),
+                  subtitle: const Text('Отправить тестовое уведомление'),
+                  onTap: () async {
+                    if (!theme.pushEnabled) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Сначала включите Push-уведомления')),
+                      );
+                      return;
+                    }
+                    await NotificationService.instance.showNotification(
+                      id: 0,
+                      title: 'PawTrack',
+                      body: 'Тестовое уведомление работает!',
+                    );
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Тестовый Push отправлен')),
+                      );
+                    }
+                  },
                 ),
               ],
             ),

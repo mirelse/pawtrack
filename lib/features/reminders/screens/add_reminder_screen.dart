@@ -5,6 +5,7 @@ import '../../../core/providers/theme_provider.dart';
 import '../../pets/providers/pet_provider.dart';
 import '../models/reminder.dart';
 import '../providers/reminder_provider.dart';
+import '../../../core/services/notification_service.dart';
 
 class AddReminderScreen extends StatefulWidget {
   final String? initialPetId;
@@ -76,6 +77,13 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
         ),
       );
       final pushOn = context.read<ThemeProvider>().pushEnabled;
+      if (pushOn) {
+        NotificationService.instance.showNotification(
+          id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+          title: 'PawTrack: $_category',
+          body: '${_titleCtrl.text.trim()} (${_time.format(context)})',
+        );
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
