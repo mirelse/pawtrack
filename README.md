@@ -21,8 +21,7 @@
 * **flutter_local_notifications** — локальные Push-уведомления
 
 ## Запуск проекта
-
-1. Клонировать репозиторий и перейти в папку проекта:
+Клонировать репозиторий и перейти в папку проекта:
    ```bash
-   git clone [https://github.com/mirelse/pawtrack.git](https://github.com/mirelse/pawtrack.git)
+   git clone https://github.com/mirelse/pawtrack.git
    cd pawtrack
